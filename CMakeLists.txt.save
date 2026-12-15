@@ -1,0 +1,68 @@
+cmake_minimum_required(VERSION 3.20)
+project(riscv_rv32i_emu VERSION 0.1.0 LANGUAGES CXX)
+
+# Estándar C++20 estricto sin extensiones del compilador
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Genera compile_commands.json (clave para clangd / VS Code / Neovim)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Opciones configurables
+option(ENABLE_TESTS "Compilar tests unitarios con GoogleTest" ON)
+option(ENABLE_SANITIZERS "Activar AddressSanitizer y UBSan" ON)
+
+# Flags de compilación estrictos y sanitizers
+add_library(project_options INTERFACE)
+
+if(MSVC)
+    target_compile_options(project_options INTERFACE /W4 /permissive-)
+else()
+    target_compile_options(project_options INTERFACE
+        -Wall
+        -Wextra
+        -Wpedantic
+        -Wconversion
+        -Wsign-conversion
+    )
+    if(ENABLE_SANITIZERS AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+        target_compile_options(project_options INTERFACE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(project_options INTERFACE -fsanitize=address,undefined)
+    endif()
+endif()
+
+# 1. Librería del núcleo del emulador (reutilizable por CLI y Tests)add_library(rv32_core STATIC
+    src/cpu.cpp
+    src/decoder.cpp
+    src/bus.cpp
+    src/ram.cpp
+    src/uart.cpp
+)
+
+target_include_directories(rv32_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(rv32_core PUBLIC project_options)
+
+# 2. Ejecutable principal
+add_executable(rv32_cli
+    src/main.cpp
+)
+
+target_link_libraries(rv32_cli PRIVATE rv32_core)
+
+if(ENABLE_TESTS)
+    include(FetchContent)
+    FetchContent_Declare(
+        googletest
+        URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip
+    )
+
+    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(googletest)
+
+    enable_testing()
+    add_subdirectory(tests)
+endif()
