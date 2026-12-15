@@ -6,6 +6,8 @@ Cycle-stepped RISC-V (`RV32I`) emulator and interactive visual debugger written 
 - **Full RV32I Base Integer ISA:** Complete implementation of all 37 unprivileged base instructions (`LUI`, `AUIPC`, `JAL`, `JALR`, `BRANCH`, `LOAD`, `STORE`, `OP-IMM`, `OP`, `FENCE`, `ECALL`/`EBREAK`).
 - **Decoupled Bus & MMIO Architecture:** Clean separation between CPU execution core, address bus routing, and memory-mapped devices (`RAM` and `NS16550A`-compatible `UART`).
 - **Interactive Visual Debugger (`rv32_gui`):** Real-time register inspection (ABI names, hex/decimal, change highlighting), instruction memory viewer, UART serial console, and step/run execution controls built with **Dear ImGui + GLFW + OpenGL**.
+  <img width="1920" height="1047" alt="Screenshot" src="https://github.com/user-attachments/assets/67156c73-d6da-445c-b9e8-c4d03ae35d84" />
+
 - **Strict Quality & Testing:** Compiled with `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion`, AddressSanitizer/UBSan support, and unit test coverage via **GoogleTest**.
 
 ## Architecture
